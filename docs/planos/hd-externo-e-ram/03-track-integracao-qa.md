@@ -2,6 +2,7 @@
 
 ## Cabeçalho de execução
 - **Arquivo:** `03-track-integracao-qa.md`
+- **Na divisão em 10:** Prompts 1, 3 e 4A são do `folga-coordenador`. O Prompt 2 é o A-13 e o A-14 da equipe de arquivos. O Prompt 4B são os lotes A-16 (`equipe-arquivos.md`).
 - **Depende de:** os quatro `02-*` concluídos e o checkpoint do `01-track-medicao` fechado
 - **Roda em paralelo com:** nenhuma
 - **Bloqueia:** `99-track-docs`
@@ -159,6 +160,8 @@ node scripts/footprint.mjs --minutes 10
 Passa com média de até 120 MB, com o servidor novo, a janela fechada e nenhum turno rodando. Acima disso: achar quem cresceu antes de seguir.
 
 **B. A primeira mudança real**
+
+Na divisão em 10, a primeira mudança real é o primeiro lote da equipe de arquivos (A-16.1), pelos sete passos de `equipe-arquivos.md`. O roteiro abaixo vale quando a mudança for pela tela.
 1. Anotar o antes: nota do Início, % de memória, GB livres em C:, GB livres no HD.
 2. O Antônio abre Arquivos, toca em "Medir pastas" e escolhe o que vai. Sugestão do lead, a partir do mapa do F-21: itens parados que somem **pelo menos 10 GB**, para C: passar de 10 % livre com margem. Com 30 GB, C: passa de 15 % e o vigia para de propor limpeza.
 3. O Antônio lê o cartão e aprova. O lead não clica por ele.

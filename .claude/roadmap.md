@@ -53,8 +53,14 @@ Nenhum código desta tabela foi escrito ainda.
 | **F-27** | Integração e QA ao vivo no PC, com o HD ligado | F-21, F-23 a F-26 | — |
 | **F-28** | Documentação `.claude/` | F-27 | — |
 
+| **A-01 a A-16** | Equipe de arquivos, no PC: medir, classificar, provar e mover em lotes | A-13 em diante: F-23 | F-22 a F-26 |
+
 **Caminho crítico:** F-22 → F-23 → F-27. O risco é o motor de mover: ele mexe em arquivo real, então o F-27
 prova tudo com pasta de teste antes de qualquer arquivo do Antônio.
+
+**Quem toca:** 10 sub-agentes em duas equipes. Folga: `folga-backend`, `folga-frontend` e `folga-coordenador`.
+Arquivos: `arquivos-gerente` e seis executores. A divisão está no `00-execucao.md`; os tickets A, em
+`equipe-arquivos.md`.
 
 ## Depois da v2 (sem ticket até você pedir)
 Organizar pastas, desinstalar, ícone na bandeja, notificação do Windows para aviso crítico, ícones reais dos apps.

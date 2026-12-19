@@ -8,8 +8,14 @@
 - Três frentes, decididas com ele no gate: mover para outra unidade (`mover_externo`: copia, confere,
   Lixeira; pastas inteiras também), processos esquecidos (`encerrar_esquecidos`, só por cartão) e o alerta
   que acorda o assistente pela assinatura e morre ao fim do turno (R43, nasce desligado).
-- O pacote está em `docs/planos/hd-externo-e-ram/`: manifesto `00-execucao.md` e um brief por sub-agente,
+- O pacote está em `docs/planos/hd-externo-e-ram/`: manifesto `00-execucao.md` e um brief por ticket,
   F-21 a F-28. A ordem está no `roadmap.md`.
+- **Quem executa:** 10 sub-agentes em duas equipes, por pedido do Antônio. Folga: back-end, front-end e um
+  coordenador que confere as entregas. Arquivos: um gerente e seis executores, só no PC, movendo em lotes
+  pelo `scripts/mover-lote.ts` com o OK dele a cada lote (decisão G). Tickets A-01 a A-16 em
+  `equipe-arquivos.md`. Nenhum agente foi despachado: daqui o PC dele não libera pasta para sessão na nuvem.
+- **Linha de base no contêiner Linux:** typecheck verde, 14 de 17 suítes. `files`, `http` e `suggestions`
+  falharam recusando caminhos, causa não confirmada. Rodar `npm test` no Windows antes do primeiro ticket.
 - **Nada foi medido nesta sessão** (rodou na nuvem, sem o PC). Quanto de C: pode ir, qual é o HD, quanto
   da RAM está em esquecidos e quanto pesa um turno do assistente saem do F-21.
 - **Nada do plano está no código nem em `requirements.md`.** R37 a R43, D22 a D24, P08 e os ADR 0007 e 0008

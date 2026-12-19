@@ -5,7 +5,7 @@
 - **Banco:** não há. Estado em arquivos JSON em `%LOCALAPPDATA%\Folga\` (ADR 0005).
 - **Stack:** Node 24 (`node:http`, TypeScript rodando direto) + React 19/Vite 8 + sonda C# pelo `Add-Type`.
 - **Data:** 2026-12-19
-- **Modo de execução:** pacote de tracks paralelas. Cada track é o brief de um sub-agente.
+- **Modo de execução:** pacote de tracks paralelas, tocado por **10 sub-agentes em duas equipes** (seção "Sub-agentes: a divisão em 10"). Cada track é o brief de um ticket.
 - **Metodologia:** feature-planner (a skill `/feature-builder` não existe nesta conta; esta é a equivalente).
 
 ## O que o HD resolve e o que ele não resolve
@@ -56,12 +56,12 @@ graph LR
     Q --> Z[99-track-docs · F-28]
 ```
 
-## Sub-agentes
-| Camada | Sub-agente | Arquivo | Ticket | Arquivos donos | Precisa do PC |
+## Tracks e donos de arquivo
+| Camada | Track | Arquivo | Ticket | Arquivos donos | Precisa do PC |
 |---|---|---|---|---|---|
 | 01 | Medição | `01-track-medicao.md` | F-21 | `scripts/disco-mapa.mjs`, `scripts/esquecidos-smoke.mjs`, `scripts/turno-pegada.mjs` | para rodar, sim |
 | 01 | Contrato (lead) | `01-track-contrato.md` | F-22 | `.claude/requirements.md`, `.claude/project.md`, `.claude/adr/0007*`, `0008*`, `src/types.ts`, `src/server.ts`, `src/suggestions.ts`, `web/src/api.ts`, esboços | não |
-| 02 | Disco: servidor | `02-track-disco-servidor.md` | F-23 | `src/drives.ts`, `src/pastas.ts`, `src/mover.ts`, `scripts/qa-mover.ts`, testes deles | não |
+| 02 | Disco: servidor | `02-track-disco-servidor.md` | F-23 | `src/drives.ts`, `src/pastas.ts`, `src/mover.ts`, `scripts/qa-mover.ts`, `scripts/mover-lote.ts`, testes deles | não |
 | 02 | RAM: servidor | `02-track-ram-servidor.md` | F-24 | `probe/probe.cs`, `src/tests/fake-probe.mjs`, `src/esquecidos.ts`, `src/release.ts`, `src/watch.ts`, testes deles | não |
 | 02 | Telas | `02-track-telas.md` | F-25 | `web/src/Arquivos.tsx`, `SuggestionCard.tsx`, `Memory.tsx`, `mock.ts`, estilos | não |
 | 02 | Assistente | `02-track-assistente.md` | F-26 | `src/mcp.ts`, `src/agent.ts`, `src/agent-prompt.md`, `src/alerta.ts`, `web/src/health.ts`, `Assistente.tsx`, `Settings.tsx`, testes deles | não |
@@ -70,7 +70,84 @@ graph LR
 
 Regra do projeto, igual à da v2: **track não mexe em arquivo de outro dono.** Tipos, rotas e `suggestions.ts` são do lead. Se um track precisar de mudança no contrato, para e pede ao lead.
 
+## Sub-agentes: a divisão em 10
+Pedido do Antônio em 2026-12-19: duas equipes. Uma toca o código do Folga. A outra toca os arquivos na máquina dele.
+
+### Equipe Folga (3)
+| Agente | Papel | Tickets | Arquivos |
+|---|---|---|---|
+| `folga-backend` | escreve o servidor | F-22 inteiro, F-23, F-24 e, do F-26, os Prompts 1, 2, 3 e 4A | `src/**`, `probe/**`, `scripts/qa-mover.ts`, `scripts/mover-lote.ts`. No F-22, também `web/src/api.ts`, as duas entradas de `WHAT`, `.claude/requirements.md`, `.claude/project.md` e os ADR. |
+| `folga-frontend` | escreve as telas | F-25 inteiro e, do F-26, os Prompts 4B e 5 | `web/src/**`, menos `api.ts` e `App.tsx`. Mais `src/tests/selection.test.ts` e `src/tests/health.test.ts`. |
+| `folga-coordenador` | confere e coordena os dois | conferência de cada entrega; do F-27, os Prompts 1, 3 e 4A; F-28 | não escreve módulo. Só `web/src/App.tsx` (prop `ask`), a folga mínima em `src/alerta.ts`, `scripts/qa-orfao.mjs` e, no F-28, `.claude/*`. |
+
+**Ordem da equipe Folga:**
+1. `folga-backend` faz o F-22. Enquanto isso, `folga-frontend` só lê os briefs e as telas atuais.
+2. `folga-coordenador` confere o F-22. Passou: o contrato está valendo.
+3. `folga-backend` faz o **F-23 primeiro**, porque ele destrava a equipe de arquivos. Em paralelo, `folga-frontend` faz o F-25.
+4. `folga-backend` segue com o F-24 e depois com a parte de servidor do F-26. `folga-frontend` faz a parte de telas do F-26 depois do F-25.
+5. `folga-coordenador` fecha: F-27 (Prompts 1, 3 e 4A) e F-28.
+
+Com um agente só de back-end, F-23, F-24 e F-26 viram fila. O paralelismo cai de quatro janelas para duas.
+
+**O que o coordenador confere em cada entrega:**
+- só arquivos do dono foram alterados;
+- `npm test`, `npm run typecheck` e `npm run build`, contra a linha de base medida no Windows antes de começar;
+- cada item de cada prompt do brief, e a seção "IMPORTANTE";
+- as regras: nenhum `unlink` em original, nenhum encerramento à força fora de `endForgotten`, nenhuma dependência nova, nenhuma mensagem de erro com caminho;
+- um commit por ticket conferido. Sem push (`CLAUDE.md`): quem sobe é o Antônio.
+
+O coordenador **devolve ao dono** o que falhar e não reescreve módulo. Na terceira devolução do mesmo ticket, para e chama o Antônio.
+
+### Equipe Arquivos (7)
+| Agente | Papel |
+|---|---|
+| `arquivos-gerente` | gerencia os tickets A-01 a A-16: ordem, fila de disco, lotes, OK do Antônio, evidência. Não move nada. |
+| `arquivos-exec-1` a `arquivos-exec-6` | tocam os tickets: medir, classificar, provar e mover em lotes. |
+
+Os tickets, as regras e os sete passos de um lote estão em `equipe-arquivos.md`. Resumo:
+
+| Fase | Tickets | O quê | Depende de |
+|---|---|---|---|
+| 1. Medir | A-01 a A-06 | mapa do disco, HD, esquecidos, pegada de um turno, ganho sem mover. É o F-21, mais três medições. | nada |
+| 2. Classificar | A-07 a A-12 | seis fatias do mapa, cada item com `vai`, `perguntar` ou `fica` | A-01 |
+| 3. Provar | A-13, A-14 | pasta de teste no HD real. É o Prompt 2 do F-27. | F-23 conferido |
+| 4. Mover | A-15, A-16.n | lotes pelo `scripts/mover-lote.ts`. É o Prompt 4B do F-27. | A-13, A-14 e o OK do Antônio por lote |
+
+Esta equipe só roda no PC, com o HD ligado.
+
+### Como as duas equipes se falam
+```mermaid
+graph LR
+    subgraph Folga
+        B1[backend · F-22] --> V{coordenador confere}
+        V --> B2[backend · F-23]
+        V --> FE1[frontend · F-25]
+        B2 --> B3[backend · F-24]
+        B3 --> B4[backend · F-26 servidor]
+        FE1 --> FE2[frontend · F-26 telas]
+        B4 --> Q[coordenador · F-27 e F-28]
+        FE2 --> Q
+    end
+    subgraph Arquivos
+        M[exec 1 a 6 · medir] --> CK{checkpoint com o Antônio}
+        CK --> CL[exec 1 a 6 · classificar]
+        CL --> P[provar no HD]
+        P --> L[lotes, um por vez]
+    end
+    B2 -- motor conferido --> P
+    M -- pico de um turno, passo a passo de WSL e Docker --> B4
+    L -- antes e depois --> Q
+```
+
+- `arquivos-gerente` → `folga-coordenador`: o pico de um turno (A-03), o passo a passo conferido de WSL e Docker (A-05), a evidência da prova (A-13, A-14) e os números de antes e depois.
+- `folga-coordenador` → `arquivos-gerente`: o aviso de que o F-23 passou na conferência. Antes disso, nenhum arquivo real é movido.
+
+### Com menos agentes
+A máquina está com a memória em 93 %. Se ela não aguentar dez de uma vez, a ordem de valor é: `folga-backend`, `arquivos-exec-1` (o mapa), `arquivos-gerente`, `folga-frontend`, `folga-coordenador`, e depois os outros executores.
+
 ## Instruções por janela
+Vale para quem rodar por janelas, uma por track, sem a divisão em 10 acima.
+
 **Camada 01, duas janelas em paralelo:**
 
 | Janela | Arquivo | Conteúdo |
@@ -271,6 +348,7 @@ Derivadas do que o código já faz (R21, R22, M4, M5). Não foram perguntadas um
 | D | `cmd` e `powershell` órfãos não são encerrados. | A R05 fica inteira. Quando o `node` filho morre, o `cmd /c` que o esperava sai sozinho. |
 | E | `agentOnAlert` nasce desligado. | Se os ajustes forem perdidos (R34), o Folga não gasta assinatura em silêncio. O QA liga em Ajustes. |
 | F | O vigia não propõe `mover_externo` na v1. | Medir pastas é caro. Fica para depois do uso real. |
+| G | A equipe de arquivos move pela linha de comando (`scripts/mover-lote.ts`), com o seu OK a cada lote, sem passar pelo cartão do app. | Você pediu agentes tocando os arquivos, e assim o disco alivia antes de as telas ficarem prontas. O motor, os limites da R39 e a Lixeira são os mesmos do cartão. A R20 continua valendo para o assistente de dentro do app. A alternativa é tudo pelo cartão, com o seu clique, depois do F-25. |
 
 ### Pergunta aberta
 - **P08** — Cartão vindo de turno automático pode ser aprovado sozinho? **Recomendação: não.** A D19 registra que aprovação automática de ação do agente já foi barrada uma vez, e o que o modelo acrescenta à regra é julgamento, que é o que pede clique. O pacote é escrito com a R20 inteira. Se a resposta mudar, vira ticket novo com ADR próprio.
@@ -299,6 +377,8 @@ Derivadas do que o código já faz (R21, R22, M4, M5). Não foram perguntadas um
 3. **Projeto movido precisa de `npm install`** para voltar a rodar.
 4. **Encerrar esquecido é à força.** É a exceção ao ADR 0003, limitada a `node`, `python`, `deno` e `bun` órfãos, sem janela e parados.
 5. **O turno automático gasta assinatura e RAM**, e é disparado na hora do aperto. Por isso o freio e a folga mínima.
+6. **Dez agentes na mesma máquina, com a memória em 93 %, pesam no problema que o plano quer resolver.** Quanto cada um ocupa aí não foi medido. Por isso: comando pesado (`npm test`, `npm run build`, typecheck, varredura, cópia) é um por vez em cada equipe, e há uma ordem para rodar com menos agentes.
+7. **Linha de base dos testes.** No contêiner Linux desta sessão, o typecheck passou e 14 de 17 suítes ficaram verdes. `files`, `http` e `suggestions` falharam recusando caminhos; a causa não foi confirmada. Antes do primeiro ticket, rodar `npm test` no Windows e anotar o resultado: é contra ele que o coordenador confere.
 
 ## A validar (nenhum número abaixo foi medido)
 - Quanto dos 433 GB de C: está em pasta que pode ir. Mede o F-21.
@@ -309,11 +389,11 @@ Derivadas do que o código já faz (R21, R22, M4, M5). Não foram perguntadas um
 - Se o `st.blocks` do Node distingue arquivo só na nuvem do OneDrive.
 
 ## Arquivos criados e editados
-**Criados:** `src/drives.ts`, `src/pastas.ts`, `src/mover.ts`, `src/esquecidos.ts`, `src/alerta.ts`, os testes de cada um, `scripts/disco-mapa.mjs`, `scripts/esquecidos-smoke.mjs`, `scripts/turno-pegada.mjs`, `scripts/qa-mover.ts`, `.claude/adr/0007-mover-para-outra-unidade.md`, `.claude/adr/0008-encerrar-processos-esquecidos.md`, `.claude/fluxo-disco-externo.md`.
+**Criados:** `src/drives.ts`, `src/pastas.ts`, `src/mover.ts`, `src/esquecidos.ts`, `src/alerta.ts`, os testes de cada um, `scripts/disco-mapa.mjs`, `scripts/esquecidos-smoke.mjs`, `scripts/turno-pegada.mjs`, `scripts/qa-mover.ts`, `scripts/mover-lote.ts`, `scripts/qa-orfao.mjs`, `.claude/adr/0007-mover-para-outra-unidade.md`, `.claude/adr/0008-encerrar-processos-esquecidos.md`, `.claude/fluxo-disco-externo.md`.
 
 **Editados:** `src/types.ts`, `src/server.ts`, `src/suggestions.ts`, `src/files.ts` (só `export`), `src/release.ts`, `src/watch.ts`, `src/mcp.ts`, `src/agent.ts`, `src/agent-prompt.md`, `probe/probe.cs`, `src/tests/fake-probe.mjs`, `web/src/api.ts`, `Arquivos.tsx`, `SuggestionCard.tsx`, `Memory.tsx`, `Assistente.tsx`, `Settings.tsx`, `health.ts`, `mock.ts`, e os `.md` de `.claude/`.
 
-**Dados novos em `%LOCALAPPDATA%\Folga\`:** `moves.jsonl` (o que foi movido e para onde) e `alert.json` (as horas dos últimos turnos automáticos, para o freio da R43 sobreviver a reinício).
+**Dados novos em `%LOCALAPPDATA%\Folga\`:** `moves.jsonl` (o que foi movido e para onde) e `alert.json` (as horas dos últimos turnos automáticos, para o freio da R43 sobreviver a reinício). E a pasta `equipe-arquivos\`, com o mapa, as fatias, os lotes e o diário da equipe de arquivos: tem os caminhos do Antônio e fica fora do git.
 
 **Dependência nova:** nenhuma.
 

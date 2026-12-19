@@ -2,6 +2,7 @@
 
 ## Cabeçalho de execução
 - **Arquivo:** `01-track-contrato.md`
+- **Na divisão em 10:** quem escreve é o `folga-backend`; quem confere é o `folga-coordenador`. Onde este brief diz "lead", leia `folga-coordenador`.
 - **Depende de:** nada
 - **Roda em paralelo com:** `01-track-medicao`
 - **Bloqueia:** todos os `02-*`
@@ -300,6 +301,7 @@ getSettings: () => Settings;
    9. se `source !== 'folga'`: todo item parado, `now − lastModified ≥ staleDays` (R39).
    - Cada item: `id` é o caminho, `label` é o nome, `bytes` é `copyBytes`, `lastModified`, e `detail` no formato `para <destino> · N arquivos`, com ` · X ficam de fora (node_modules e ambientes virtuais)` quando `bytes > copyBytes`.
    - A sugestão leva `dest: { letter, label, serial }`.
+   - As conferências 2 a 9 moram numa função **exportada do módulo**, fora de `createSuggestions`: `checkMove(given, destino, source, deps)`, com `deps: { drives, folders, getSettings, now }`. Ela devolve `{ items, drive }` ou o erro. `buildMove` faz a conferência 1 e chama `checkMove`. O `scripts/mover-lote.ts` (F-23) usa a mesma função: uma regra só para o cartão e para o lote da equipe de arquivos.
 5. **`runMove(s)`** — aprovação:
    1. `folders.inspect` de novo. Item com erro: `falhou`, "Nada foi copiado: o item N mudou desde a sugestão (…)."
    2. Item com `copyBytes` diferente de `bytes` do cartão ou `lastModified` mais novo: `falhou`, "Nada foi copiado: <nome> mudou depois da sugestão."

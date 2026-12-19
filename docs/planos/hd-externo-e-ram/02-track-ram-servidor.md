@@ -2,6 +2,7 @@
 
 ## Cabeçalho de execução
 - **Arquivo:** `02-track-ram-servidor.md`
+- **Na divisão em 10:** `folga-backend`, depois do F-23.
 - **Depende de:** `01-track-contrato` concluído
 - **Roda em paralelo com:** `02-track-disco-servidor`, `02-track-telas`, `02-track-assistente`
 - **Bloqueia:** `03-track-integracao-qa`

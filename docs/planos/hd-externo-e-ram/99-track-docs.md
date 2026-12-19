@@ -2,6 +2,7 @@
 
 ## Cabeçalho de execução
 - **Arquivo:** `99-track-docs.md`
+- **Na divisão em 10:** `folga-coordenador`, com os números que o `arquivos-gerente` entregar.
 - **Depende de:** `03-track-integracao-qa` concluído
 - **Roda em paralelo com:** nenhuma
 - **Bloqueia:** nada

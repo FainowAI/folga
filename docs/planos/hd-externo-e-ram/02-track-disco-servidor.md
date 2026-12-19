@@ -2,10 +2,12 @@
 
 ## Cabeçalho de execução
 - **Arquivo:** `02-track-disco-servidor.md`
+- **Na divisão em 10:** `folga-backend`, logo depois do contrato.
 - **Depende de:** `01-track-contrato` concluído
 - **Roda em paralelo com:** `02-track-ram-servidor`, `02-track-telas`, `02-track-assistente`
 - **Bloqueia:** `03-track-integracao-qa`
-- **Arquivos donos:** `src/drives.ts`, `src/pastas.ts`, `src/mover.ts`, `src/tests/drives.test.ts`, `src/tests/pastas.test.ts`, `src/tests/mover.test.ts`, `scripts/qa-mover.ts`, `scripts/disco-mapa.mjs`
+- **Arquivos donos:** `src/drives.ts`, `src/pastas.ts`, `src/mover.ts`, `src/tests/drives.test.ts`, `src/tests/pastas.test.ts`, `src/tests/mover.test.ts`, `scripts/qa-mover.ts`, `scripts/mover-lote.ts`, `scripts/disco-mapa.mjs`
+- **Prioridade:** este é o primeiro ticket do back-end depois do contrato. A equipe de arquivos (`equipe-arquivos.md`) só move coisa real quando ele estiver verificado.
 
 Não inicie antes de o contrato estar no branch. Leia `00-execucao.md` para o grafo e as regras.
 
@@ -173,14 +175,25 @@ O F-21 escreveu `scripts/disco-mapa.mjs` sem depender de `src/`. Agora que `driv
    - Confere: o hash de cada arquivo no destino; `node_modules` ausente no destino; a pasta de teste fora do perfil; a contagem da Lixeira maior que antes; as linhas em `moves.jsonl` de uma pasta de dados temporária.
    - Imprime o tempo e a taxa em MB/s. É esse número que vira a estimativa de tempo na tela.
    - Ao fim, apaga `<letra>:\Folga\...\FolgaQA-<número>` do destino e avisa que a pasta de teste ficou na Lixeira.
+3. **`scripts/mover-lote.ts`**: a porta da equipe de arquivos para o mesmo motor. Não é uma segunda implementação: só chama `checkMove` (de `suggestions.ts`) e `mover.run`.
+   - `--lote <arquivo.json>`: `{ "destino": "E:", "itens": [{ "caminho": "…", "origem": "equipe" | "antonio" }] }`. De 1 a 100 itens.
+   - Item `equipe` é conferido como proposta de máquina (`source: 'agente'`): só vale se estiver parado (R39). Item `antonio` é conferido como escolha dele (`source: 'folga'`).
+   - **`--conferir`** (padrão): só confere e imprime, por item, o que seria copiado, quantos arquivos, o que fica de fora e o motivo de cada recusa. Não copia nada.
+   - **`--executar`**: exige também `--aprovado-em <data e hora>`, que a equipe só preenche depois do OK do Antônio para aquele lote. Confere tudo de novo e chama `mover.run`. Grava em `moves.jsonl` da pasta de dados **real**, para a lista "Movidos para o HD" mostrar.
+   - Uma execução por vez: um arquivo de trava na pasta de dados. Segunda execução ao mesmo tempo sai com erro.
+   - Saída: um resultado por item (`movido`, `original_ficou`, `falhou`), os totais, a taxa em MB/s e quantos GB estão esperando na Lixeira. Grava o mesmo em `--saida <arquivo.json>`.
+   - Sem `--executar`, nenhum arquivo é criado, movido ou apagado.
+   - Teste em `src/tests/mover.test.ts` ou num arquivo próprio: `--conferir` não escreve nada; item `equipe` recente é recusado e o mesmo item como `antonio` passa; a trava recusa a segunda execução.
 
 ### Referências
 - `scripts/qa-live.ts`, `scripts/qa-chrome.ts`: forma e tom.
+- `equipe-arquivos.md`: quem usa o `mover-lote.ts` e em que ordem.
 
 ### IMPORTANTE — Não quebre o que já funciona
 - O roteiro só mexe na pasta `FolgaQA-<número>` que ele mesmo criou.
-- Não usa a porta 4780 nem a pasta de dados real.
-- Agente do kanban não roda isto: é do F-27, no PC, com o Antônio.
+- O `qa-mover.ts` não usa a porta 4780 nem a pasta de dados real.
+- O `mover-lote.ts` não tem atalho: nenhuma opção pula `checkMove`, a conferência de hash ou a Lixeira.
+- Quem escreve estes scripts não os roda contra arquivo real. Rodar é da equipe de arquivos, no PC, com o Antônio.
 
 ## Entrega deste track
 - `npm test` e `npm run typecheck` verdes.

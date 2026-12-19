@@ -2,6 +2,7 @@
 
 ## Cabeçalho de execução
 - **Arquivo:** `01-track-medicao.md`
+- **Na divisão em 10:** é a fase 1 da equipe de arquivos. Prompt 1 = A-01, Prompt 2 = A-02, Prompt 3 = A-03 (`equipe-arquivos.md`).
 - **Depende de:** nada
 - **Roda em paralelo com:** `01-track-contrato`
 - **Bloqueia:** `03-track-integracao-qa` (pelo checkpoint com o Antônio)

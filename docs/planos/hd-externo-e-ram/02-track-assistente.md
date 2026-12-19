@@ -2,6 +2,7 @@
 
 ## Cabeçalho de execução
 - **Arquivo:** `02-track-assistente.md`
+- **Na divisão em 10:** Prompts 1, 2, 3 e 4A são do `folga-backend`; 4B e 5, do `folga-frontend`. O passo a passo de WSL e Docker do Prompt 2 chega conferido pela equipe de arquivos (A-05).
 - **Depende de:** `01-track-contrato` concluído
 - **Roda em paralelo com:** `02-track-disco-servidor`, `02-track-ram-servidor`, `02-track-telas`
 - **Bloqueia:** `03-track-integracao-qa`
