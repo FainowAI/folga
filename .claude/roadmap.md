@@ -38,5 +38,23 @@ O número F-16 ficou sem uso; não há ticket faltando.
 O contrato (`src/types.ts`, as rotas em `src/server.ts` e os esboços) foi escrito pelo lead antes das trilhas
 começarem; as trilhas não mexem nele.
 
+## v4 (planejado em 2026-12-19): HD externo, RAM e assistente por alerta
+Os briefs estão em `docs/planos/hd-externo-e-ram/` até virarem cartões no kanban. Comece pelo `00-execucao.md`.
+Nenhum código desta tabela foi escrito ainda.
+
+| Ticket | O quê | Depende de | Pode rodar junto com |
+|---|---|---|---|
+| **F-21** | Medição só de leitura: mapa do disco, esquecidos, pegada de um turno | — | F-22 |
+| **F-22** | Contrato do lead: R37 a R43, ADR 0007 e 0008, tipos, rotas, esboços | — | F-21 |
+| **F-23** | Disco, servidor: unidades, pastas grandes, motor de copiar e conferir | F-22 | F-24, F-25, F-26 |
+| **F-24** | RAM, servidor: hora de início na sonda, esquecidos, encerrar, vigia | F-22 | F-23, F-25, F-26 |
+| **F-25** | Telas: Arquivos, cartão com andamento, grupo Esquecidos | F-22 | F-23, F-24, F-26 |
+| **F-26** | Assistente: ferramentas novas, tipos novos, alerta acorda o assistente | F-22 | F-23, F-24, F-25 |
+| **F-27** | Integração e QA ao vivo no PC, com o HD ligado | F-21, F-23 a F-26 | — |
+| **F-28** | Documentação `.claude/` | F-27 | — |
+
+**Caminho crítico:** F-22 → F-23 → F-27. O risco é o motor de mover: ele mexe em arquivo real, então o F-27
+prova tudo com pasta de teste antes de qualquer arquivo do Antônio.
+
 ## Depois da v2 (sem ticket até você pedir)
 Organizar pastas, desinstalar, ícone na bandeja, notificação do Windows para aviso crítico, ícones reais dos apps.

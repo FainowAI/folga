@@ -1,5 +1,22 @@
 # Estado (mais recente no topo)
 
+## 2026-12-19 — Plano da v4: HD externo, RAM e assistente por alerta (só plano, nenhum código)
+- Pedido do Antônio, com a tela do Início em nota 65: memória em 93 % e C: com 41,5 GB livres de 474,7 GB.
+  Ele ligou um HD externo e quer usá-lo para melhorar os números.
+- **O HD resolve o disco, não a RAM.** A nota 65 é 100 − 20 (memória acima da linha do Auto Care) − 15
+  (C: abaixo de 10 % livre). Com cerca de 6 GB a menos em C:, a nota vai a 80. A RAM tem frente própria.
+- Três frentes, decididas com ele no gate: mover para outra unidade (`mover_externo`: copia, confere,
+  Lixeira; pastas inteiras também), processos esquecidos (`encerrar_esquecidos`, só por cartão) e o alerta
+  que acorda o assistente pela assinatura e morre ao fim do turno (R43, nasce desligado).
+- O pacote está em `docs/planos/hd-externo-e-ram/`: manifesto `00-execucao.md` e um brief por sub-agente,
+  F-21 a F-28. A ordem está no `roadmap.md`.
+- **Nada foi medido nesta sessão** (rodou na nuvem, sem o PC). Quanto de C: pode ir, qual é o HD, quanto
+  da RAM está em esquecidos e quanto pesa um turno do assistente saem do F-21.
+- **Nada do plano está no código nem em `requirements.md`.** R37 a R43, D22 a D24, P08 e os ADR 0007 e 0008
+  só passam a valer quando o F-22 gravar.
+- **Esperando o Antônio:** revisar as decisões derivadas A a F do manifesto e responder a P08 (cartão de
+  turno automático pode ser aprovado sozinho? Recomendação: não).
+
 ## 2026-10-19 — R36, parte 2: cada dono leva a conta dos serviços dele
 - Faltava o outro lado da R36: o usuário lia "Claude Code 3,7 GB" numa linha e "Node.js · serviço do
   Claude Code" em outra, e tinha que somar de cabeça. A linha do dono passou a mostrar, embaixo do próprio
